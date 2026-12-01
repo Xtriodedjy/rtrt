@@ -9,12 +9,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.firebasestorage.app",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAVJ2Au4QH-6BKs5f-CqdE35KA8I1iyq8w",
+  authDomain: "tvapp-be834.firebaseapp.com",
+  projectId: "tvapp-be834",
+  storageBucket: "tvapp-be834.firebasestorage.app",
+  messagingSenderId: "302812120861",
+  appId: "1:302812120861:web:0d1f34ad8c92e141b0c3f4"
 };
 
 const app = initializeApp(firebaseConfig);
