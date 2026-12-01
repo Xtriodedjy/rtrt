@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>XTRIO MOVIES | Stream Anywhere</title>
+<style>
+:root{--bg:#080808;--panel:#151515;--red:#e50914;--text:#fff;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}header{min-height:70px;display:flex;align-items:center;justify-content:space-between;padding:12px 5%;background:#080808ee;position:sticky;top:0;z-index:10;border-bottom:1px solid #222;gap:15px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:900;color:var(--red)}.logo span{color:white}nav{display:flex;gap:22px}nav a{color:#ddd;text-decoration:none;font-size:14px}nav a:hover{color:var(--red)}
+.header-right{display:flex;align-items:center;gap:12px}.search{width:180px;background:#191919;border:1px solid #333;padding:10px;color:white;border-radius:6px;outline:none}
+.btn{background:var(--red);color:white;border:0;padding:11px 17px;border-radius:5px;font-weight:bold}.btn:hover{background:#b80710}.secondary{background:#333}
+.hero{min-height:480px;padding:100px 7% 60px;display:flex;align-items:center;background:linear-gradient(90deg,#080808 5%,#080808dd 45%,transparent),linear-gradient(0deg,#080808,transparent 60%),url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1600");background-position:center;background-size:cover}
+.hero-content{max-width:550px}.tag{color:#ff454d;font-size:13px;font-weight:bold;letter-spacing:3px}.hero h1{font-size:52px;margin:14px 0}.hero p{line-height:1.7;color:#ddd}
+.section{padding:28px 5%}.section h2{font-size:22px}.movie-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:17px}
+.movie{min-width:0;background:var(--panel);border-radius:8px;overflow:hidden;transition:.2s;cursor:pointer;border:1px solid #252525}.movie:hover{transform:translateY(-5px);border-color:#555}
+.poster{height:210px;position:relative;background:#252525;display:flex;align-items:center;justify-content:center;overflow:hidden}.poster img{width:100%;height:100%;object-fit:cover}.poster-placeholder{font-size:44px;font-weight:bold;color:#777}
+.movie-info{padding:12px}.movie-info h3{font-size:15px;margin:0 0 8px}.movie-info p{font-size:12px;color:var(--muted);margin:0}
+.pill{display:inline-block;margin-top:9px;padding:5px 8px;border-radius:4px;background:#17452b;color:#9cffb9;font-size:10px;font-weight:bold}.premium{background:#554014;color:#ffdb83}
+.watch-btn{width:100%;margin-top:10px;padding:9px;background:#252525;color:white;border:0;border-radius:4px}.watch-btn:hover{background:var(--red)}
+.empty{color:#999;padding:25px 0}footer{padding:35px 5%;border-top:1px solid #222;color:#888;font-size:13px;margin-top:50px}
+.modal{display:none;position:fixed;inset:0;z-index:30;background:#000d;align-items:center;justify-content:center;padding:15px;overflow:auto}
+.modal-box{width:100%;max-width:430px;background:#171717;border:1px solid #333;border-radius:12px;padding:25px}.modal-box h2{margin-top:0}
+.modal-box input{display:block;width:100%;padding:13px;margin:12px 0;background:#090909;color:white;border:1px solid #444;border-radius:5px}
+.close{float:right;background:none;color:white;border:0;font-size:25px}.message{font-size:13px;color:#ff7373;min-height:20px}.player{width:100%;background:#000;border-radius:8px}.player video{width:100%;max-height:70vh}
+#playerDetails{padding:10px}.user-label{font-size:12px;color:#aaa}
+@media(max-width:900px){.movie-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{min-height:400px}}
+@media(max-width:600px){header{padding:12px 4%}nav{order:3;width:100%;justify-content:space-between;gap:8px}nav a{font-size:12px}.search{width:115px}.hero{min-height:390px;padding:65px 6%}.hero h1{font-size:36px}.movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.poster{height:180px}.section{padding:20px 4%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">XTRIO <span>MOVIES</span></div>
+  <nav><a href="#">Home</a><a href="#movies">Movies</a><a href="#series">Series</a><a href="#premium">Premium</a></nav>
+  <div class="header-right"><input class="search" id="search" placeholder="Search movies..." aria-label="Search movies"><button class="btn" id="accountBtn">Login</button></div>
+</header>
+
+<section class="hero"><div class="hero-content">
+  <div class="tag">WELCOME TO XTRIO MOVIES</div><h1>Unlimited<br>Entertainment.</h1>
+  <p>Discover amazing movies and series. Watch your favourite entertainment anytime, anywhere.</p>
+  <button class="btn" id="exploreBtn">Explore Movies ▶</button>
+  <button class="btn secondary" id="joinBtn">Join Now</button>
+</div></section>
+
+<section class="section" id="movies"><h2>🔥 Popular Movies</h2><div class="movie-grid" id="movieGrid"></div></section>
+<section class="section" id="series"><h2>📺 Featured Series</h2><div class="movie-grid" id="seriesGrid"></div></section>
+<section class="section" id="premium"><h2>👑 Premium Collection</h2><p class="user-label">Premium titles require an authorized membership.</p><div class="movie-grid" id="premiumGrid"></div></section>
+<footer><div class="logo">XTRIO <span>MOVIES</span></div><p>© 2026 XTRIO MOVIES. All rights reserved.</p><p>Stream legally. Enjoy responsibly.</p></footer>
+
+<div class="modal" id="accountModal"><div class="modal-box">
+  <button class="close" id="closeAccount" aria-label="Close">×</button><h2 id="accountTitle">Welcome Back</h2><p class="user-label">Sign in or create your account.</p>
+  <input id="email" type="email" placeholder="Email address" autocomplete="email">
+  <input id="password" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password">
+  <p class="message" id="authMessage" role="alert"></p><button class="btn" style="width:100%" id="authSubmit">Login</button>
+  <p style="font-size:13px;color:#aaa"><span id="switchText">Don't have an account?</span> <a href="#" id="switchMode" style="color:#ff454d">Register</a></p>
+  <button class="btn secondary" style="width:100%" id="closeAccount2">Close</button>
+</div></div>
+
+<div class="modal" id="videoModal"><div class="modal-box" style="max-width:850px">
+  <button class="close" id="closeVideo" aria-label="Close">×</button><h2 id="videoTitle">Now Playing</h2>
+  <div class="player"><video id="video" controls playsinline preload="metadata"></video></div><div id="playerDetails" class="user-label"></div>
+</div></div>
+
+<script type="module">
+import {
+ auth,db,createUserWithEmailAndPassword,signInWithEmailAndPassword,
+ signOut,onAuthStateChanged,collection,getDocs,doc,setDoc,getDoc,serverTimestamp
+} from "./firebase-config.js";
+
+const DEMO_MOVIES=[
+{id:"bbb",title:"Big Buck Bunny",type:"Movie",category:"Animation",access:"Free",year:2008,poster:"https://peach.blender.org/wp-content/uploads/title_anouncement.jpg?x11217",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",description:"Blender open movie. Check the film's Creative Commons Attribution 3.0 licence and attribution requirements before redistribution."},
+{id:"elephants",title:"Elephants Dream",type:"Movie",category:"Animation",access:"Free",year:2006,poster:"https://orange.blender.org/wp-content/themes/orange/images/media/gallery/sintel-01.jpg",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",description:"Blender Foundation open movie. Verify the applicable licence and attribution before redistribution."},
+{id:"sintel",title:"Sintel",type:"Movie",category:"Fantasy",access:"Free",year:2010,poster:"https://durian.blender.org/wp-content/uploads/2010/05/04.jpg",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",description:"Blender Foundation open movie. Verify the applicable licence and attribution before redistribution."},
+{id:"tears",title:"Tears of Steel",type:"Movie",category:"Science Fiction",access:"Free",year:2012,poster:"https://mango.blender.org/wp-content/uploads/2013/05/01_thom_celia_bridge.jpg",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",description:"Blender Foundation open movie. Verify the applicable licence and attribution before redistribution."},
+{id:"samplepremium",title:"Premium Preview",type:"Movie",category:"Preview",access:"Premium",year:2026,poster:"",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",description:"Technical demo only. This sample is not proof of premium distribution rights; replace it with content you are licensed to stream."},
+{id:"series1",title:"Open Movie Stories",type:"Series",category:"Animation",access:"Free",year:2026,poster:"",video:"https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",description:"Sample video demonstration, not a complete television series."}
+];
+
+let movies=[...DEMO_MOVIES],isRegister=false,currentUser=null,currentMembership="free";
+const $=id=>document.getElementById(id);
+function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function card(m){
+ const premium=m.access==="Premium",canWatch=!premium||currentMembership==="premium";
+ const poster=m.poster?`<img src="${safeText(m.poster)}" alt="${safeText(m.title)} poster" loading="lazy" onerror="this.style.display='none'">`:`<div class="poster-placeholder">X</div>`;
+ return `<article class="movie"><div class="poster">${poster}</div><div class="movie-info"><h3>${safeText(m.title)}</h3><p>${safeText(m.category||"Entertainment")} • ${safeText(m.year||"2026")}</p><span class="pill ${premium?"premium":""}">${premium?"👑 PREMIUM":"✓ FREE"}</span><button class="watch-btn" data-id="${safeText(m.id)}">${canWatch?"▶ Watch Now":"🔒 Premium"}</button></div></article>`;
+}
+function render(){
+ const q=$("search").value.toLowerCase().trim();
+ const filtered=movies.filter(m=>(m.title||"").toLowerCase().includes(q)||(m.category||"").toLowerCase().includes(q));
+ $("movieGrid").innerHTML=filtered.filter(m=>m.type==="Movie"&&m.access!=="Premium").map(card).join("")||'<p class="empty">No movies found.</p>';
+ $("seriesGrid").innerHTML=filtered.filter(m=>m.type==="Series").map(card).join("")||'<p class="empty">No series found.</p>';
+ $("premiumGrid").innerHTML=filtered.filter(m=>m.access==="Premium").map(card).join("")||'<p class="empty">No premium titles available.</p>';
+}
+function openAccount(){$("accountModal").style.display="flex";}
+function closeModal(id){$(id).style.display="none";}
+$("exploreBtn").onclick=()=>$("movies").scrollIntoView({behavior:"smooth"});
+$("joinBtn").onclick=openAccount;
+$("closeAccount").onclick=$("closeAccount2").onclick=()=>closeModal("accountModal");
+$("closeVideo").onclick=closePlayer;
+$("accountBtn").onclick=async()=>{if(currentUser)await signOut(auth);else openAccount();};
+$("switchMode").onclick=e=>{
+ e.preventDefault();isRegister=!isRegister;
+ $("accountTitle").textContent=isRegister?"Create Account":"Welcome Back";
+ $("authSubmit").textContent=isRegister?"Register":"Login";
+ $("switchText").textContent=isRegister?"Already have an account?":"Don't have an account?";
+ $("switchMode").textContent=isRegister?"Login":"Register";$("authMessage").textContent="";
+};
+$("authSubmit").onclick=async()=>{
+ const email=$("email").value.trim(),password=$("password").value,message=$("authMessage");
+ message.textContent="";
+ if(!email||password.length<6){message.textContent="Enter a valid email and password of at least 6 characters.";return;}
+ $("authSubmit").disabled=true;
+ try{
+  if(isRegister){
+   const result=await createUserWithEmailAndPassword(auth,email,password);
+   await setDoc(doc(db,"users",result.user.uid),{email:result.user.email,membership:"free",createdAt:serverTimestamp()});
+  }else await signInWithEmailAndPassword(auth,email,password);
+  closeModal("accountModal");
+ }catch(error){message.textContent=error.message;}
+ finally{$("authSubmit").disabled=false;}
+};
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;currentMembership="free";
+ if(user){try{const snap=await getDoc(doc(db,"users",user.uid));if(snap.exists())currentMembership=snap.data().membership==="premium"?"premium":"free";}catch(e){console.error("Profile error",e);}}
+ $("accountBtn").textContent=currentUser?"Logout":"Login";render();
+});
+async function loadMovies(){
+ try{const snapshot=await getDocs(collection(db,"movies"));const cloud=snapshot.docs.map(d=>({id:d.id,...d.data()}));if(cloud.length)movies=[...DEMO_MOVIES,...cloud];}
+ catch(error){console.warn("Using local demo catalogue:",error.message);}
+ render();
+}
+function playMovie(id){
+ const m=movies.find(x=>x.id===id);if(!m)return;
+ if(m.access==="Premium"&&currentMembership!=="premium"){alert("Premium membership is required. Secure payment and membership activation are not included in this starter.");return;}
+ if(!m.video){alert("Video not available.");return;}
+ $("videoTitle").textContent=m.title;$("playerDetails").textContent=m.description||"Enjoy watching.";
+ const v=$("video");v.pause();v.src=m.video;v.load();$("videoModal").style.display="flex";v.play().catch(()=>{});
+}
+function closePlayer(){const v=$("video");v.pause();v.removeAttribute("src");v.load();closeModal("videoModal");}
+document.addEventListener("click",e=>{const b=e.target.closest(".watch-btn");if(b)playMovie(b.dataset.id);});
+$("search").addEventListener("input",render);
+loadMovies();
+</script>
+</body>
+</html>

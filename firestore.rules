@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.membership == "free"
+        && request.resource.data.email == request.auth.token.email;
+      allow read: if request.auth != null && request.auth.uid == userId;
+      // Membership changes must be performed by a trusted backend.
+      allow update, delete: if false;
+    }
+    match /movies/{movieId} {
+      allow read: if true;
+      // Add/edit movies through a trusted admin backend in a later step.
+      allow write: if false;
+    }
+  }
+}
